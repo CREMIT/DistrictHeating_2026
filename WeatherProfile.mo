@@ -68,5 +68,56 @@ equation
   annotation(
     experiment(StartTime = 0, StopTime = 604800, Interval = 600, Tolerance = 1e-6),
     Icon(graphics = {Ellipse(extent = {{-70, 70}, {70, -70}}, lineColor = {220, 140, 0}, fillColor = {255, 220, 80}, fillPattern = FillPattern.Solid), Line(points = {{0, 100}, {0, 76}}, color = {220, 140, 0}, thickness = 2), Line(points = {{0, -76}, {0, -100}}, color = {220, 140, 0}, thickness = 2), Line(points = {{76, 0}, {100, 0}}, color = {220, 140, 0}, thickness = 2), Line(points = {{-76, 0}, {-100, 0}}, color = {220, 140, 0}, thickness = 2), Text(extent = {{-100, -82}, {100, -110}}, textString = "Weather")}),
-  
+
+    Documentation(info = "<html>
+<p>Simple <b>periodic</b> weather boundary model. It is not a weather file: it
+reproduces the annual and daily cycles of the Poulsbo (WA) climate that were
+used in Task 2, plus the temperature of the ground at the depth of the buried
+pipes.</p>
+
+<h4>Outdoor temperature</h4>
+<p><code>T = TMean + TSeasonAmplitude*cos(2*pi*(t-tWarmest)/year)
+ + TDailyAmplitude*cos(2*pi*(t-15h)/day)</code></p>
+<p>Default values give about 4.5 &deg;C in January and 19 &deg;C in August,
+which matches Fig. 1 of Task 2.</p>
+
+<h4>Ground temperature profile</h4>
+<p>Solution of the 1-D heat equation in a semi-infinite soil driven by a
+sinusoidal surface temperature. For a wave of period <code>P</code> the damping
+depth is <code>d = sqrt(alpha*P/pi)</code> and at depth <code>z</code>:</p>
+<p><code>T(z,t) = TMean + A*exp(-z/d)*cos(2*pi*(t-tWarmest)/P - z/d)</code></p>
+<p>The annual and the daily wave are added. With <code>alphaSoil = 0.5e-6</code>
+m&sup2;/s: <code>d_annual = 2.2 m</code>, <code>d_daily = 0.12 m</code>. At
+<code>depth = 1.5 m</code> the annual swing is reduced to about 51 % (3.7 K) and
+delayed by about 40 days; the daily wave practically disappears. The damping and
+phase coefficients are <b>derived</b> from <code>alphaSoil</code>, so only
+<code>depth</code> and <code>alphaSoil</code> need to be set.</p>
+<p><code>TGround</code> is meant for the <code>ambient</code> port of the
+<code>Pipe</code> blocks (through a <code>PrescribedTemperature</code>).</p>
+
+<h4>Solar irradiance</h4>
+<p>A half sine wave between 06:00 and 18:00 solar time. Its amplitude is chosen
+so that the daily energy matches the monthly mean daily irradiation of
+PVWatts (Fig. 3 of Task 2): <code>GPeak = pi/24 * H</code> with
+<code>H</code> in kWh/(m&sup2;&middot;d). Only the <b>global horizontal</b>
+irradiance is provided; <code>BuildingLoads</code> splits it into beam and
+diffuse with the Erbs correlation and projects it on every facade.</p>
+
+<h4>Wind</h4>
+<p>The course notes suggest including wind speed to improve the calculation of
+the envelope losses. <code>BuildingLoads</code> uses it in
+<code>h = 2.8 + 3*Vwind</code> (Eq. 3 of Task 2).</p>
+
+<h4>Assumptions and limitations</h4>
+<ul>
+<li>No cloud transients: every day has the same shape, only the amplitude
+    changes with the season. Real irradiance has much more variance.</li>
+<li>No humidity and no rain. The Task 2 model does include a latent load, but
+    it is controlled by constant humidity ratios.</li>
+<li>Solar time = simulation time (no equation of time, no longitude
+    correction).</li>
+<li>Homogeneous soil, constant diffusivity, no snow cover, no moisture
+    movement, and the surface temperature equals the air temperature.</li>
+</ul>
+</html>"));
 end WeatherProfile;
