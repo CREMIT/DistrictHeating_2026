@@ -14,7 +14,7 @@ package Demand "Building demand: weather, envelope, internal gains, emitter, the
       import Modelica.Constants.pi;
       // ------------------------------------------------------------------ Climate
       parameter SI.Temperature TMean = 278.15 "Annual mean outdoor temperature (Poulsbo ~10.7 degC => 283.85 K)";
-      parameter SI.TemperatureDifference TDailyAmplitude = 5 "Daily outdoor-temperature swing (peak-to-mean)";
+      parameter SI.TemperatureDifference TDailyAmplitude = 5.0 "Daily outdoor-temperature swing (peak-to-mean)";
       parameter SI.TemperatureDifference TSeasonAmplitude = 10 "Seasonal outdoor-temperature swing (peak-to-mean)";
       parameter SI.Time tWarmest = 200*86400 "Time of the warmest day, counted from simulation start";
       // ------------------------------------------------------------ Ground profile
