@@ -4,21 +4,25 @@ model ControlSystem
   import Modelica.Blocks.Logical.{Hysteresis, Or};
 
   // Number of Heatport tocontrol
-  parameter Integer n = 2 "Number of control";
+  parameter Integer n(min = 1) = 2 "Number of control points"
+  annotation(Dialog(connectorSizing = true));
 
-  parameter Real T_min(unit="K") = 60 + 273.15;
-  parameter Real T_max(unit="K") = 115 + 273.15;
-  parameter Real hysteresis_band(unit="K") = 0.5 "Dead band on T_min and T_max";
+  parameter Real T_min(unit = "K", displayUnit = "degC") = 60 + 273.15 "Minimum allowed temperature";
+  parameter Real T_max(unit = "K", displayUnit = "degC") = 115 + 273.15 "Maximum allowed temperature";
+  parameter Real hysteresis_band(unit = "K", displayUnit = "K") = 0.5 "Half dead-band on T_min and T_max";
+
+  parameter Real t_startup(unit = "s") = 0.0 "Startup grace period (set > 0 to avoid t=0 cold trip)";
 
   // --- Connectors ---
   HeatPort_a port[n] "HeatPort connected to the pipes (red squares)"
-    annotation (Placement(transformation(extent={{-110,-20},{-90,20}})));
+    annotation(Placement(transformation(extent = {{90, -20}, {110, 20}})));
 
-  Interfaces.BooleanOutput turn_on(start = true) "Signal sent to the pump (pink triangle)"
-    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
+  Interfaces.BooleanOutput turn_on "Signal sent to the pump (pink triangle)"
+    annotation(Placement(transformation(origin = {0, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   // Outings to observe temperatures (blue triangles)
-Interfaces.RealOutput T_measure[n](each unit="K", each displayUnit="degC")     annotation (Placement(transformation(extent={{100,-50},{120,-30}})));
+Interfaces.RealOutput T_measure[n](each unit="K", each displayUnit="degC")
+    annotation(Placement(transformation(origin = {0, -110}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   // Internal logic components
   Hysteresis hyst_min[n](each uLow = -hysteresis_band, each uHigh = hysteresis_band, each pre_y_start = false);
@@ -43,7 +47,7 @@ equation
   end for;
 
   // 5. Final pump signal
-  turn_on = not Modelica.Math.BooleanVectors.anyTrue({port_out_of_bounds[i].y for i in 1:n});
+  turn_on = (time < t_startup) or not Modelica.Math.BooleanVectors.anyTrue({port_out_of_bounds[i].y for i in 1:n});
 
   annotation(
     Icon(graphics = {

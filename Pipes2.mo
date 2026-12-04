@@ -1,23 +1,18 @@
 model Pipes2
   import Modelica.Blocks.Interfaces;
-  import Modelica.Thermal.HeatTransfer.Interfaces.{HeatPort_a, HeatPort_b};  
-    
-Interfaces.RealInput m_flow(unit = "kg/s") "Mass flow rate from PumpModel" annotation(
-    Placement(transformation(extent = {{-120, 40}, {-100, 60}}), iconTransformation(origin = {0, -50}, extent = {{-120, 40}, {-100, 60}})));
-    
-    
-Interfaces.RealInput TGround_in(unit = "K", displayUnit = "degC") "Undisturbed ground temperature from weather profile" annotation(
-    Placement(transformation(origin = {0, -20}, extent = {{-120, -70}, {-100, -50}}), iconTransformation(origin = {0, -20}, extent = {{-120, -70}, {-100, -50}})));
-
+  import Modelica.Thermal.HeatTransfer.Interfaces.{HeatPort_a, HeatPort_b};
+ Interfaces.RealInput m_flow(unit = "kg/s") "Mass flow rate from PumpModel" annotation(
+    Placement(transformation(origin = {0, 110}, extent = {{-10, -10}, {10, 10}}, rotation = -90), iconTransformation(origin = {-50, 0}, extent = {{-120, 40}, {-100, 60}}, rotation = -90)));
+ Interfaces.RealInput TGround_in(unit = "K", displayUnit = "degC") "Undisturbed ground temperature from weather profile" annotation(
+    Placement(transformation(origin = {0, -110}, extent = {{-10, -10}, {10, 10}}, rotation = 90), iconTransformation(origin = {-60, 0}, extent = {{-120, -70}, {-100, -50}}, rotation = 90)));
+      
 Real Tin(unit = "K") "Inlet temperature read from port_in";
- 
-  //HeatPorts
+ //HeatPorts
   HeatPort_a port_in "Inlet heat port" annotation(
-   Placement(transformation(origin = {0, 80}, extent = {{-110, -10}, {-90, 10}}), iconTransformation(origin = {0, 86}, extent = {{-110, -10}, {-90, 10}})));
-  HeatPort_b port_out "Outlet heat port" annotation(
-    Placement(transformation(origin = {0, 80}, extent = {{90, -10}, {110, 10}}), iconTransformation(origin = {0, 86}, extent = {{90, -10}, {110, 10}})));
-  
-  //Parameters
+    Placement(transformation(origin = {-100, 0}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {-2, 0}, extent = {{-110, -10}, {-90, 10}})));
+ HeatPort_b port_out "Outlet heat port" annotation(
+    Placement(transformation(origin = {100, 0}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {2, 2}, extent = {{90, -10}, {110, 10}})));
+ //Parameters
   final constant Real pi = 2*Modelica.Math.asin(1.0);
   // 3.14159265358979;
    
