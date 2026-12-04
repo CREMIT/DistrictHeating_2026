@@ -699,7 +699,7 @@ package Demand "Building demand: weather, envelope, internal gains, emitter, the
       final parameter SI.ThermalConductance Cmax = max(C1, C2);
       final parameter Real Cr = Cmin/Cmax "Capacity ratio";
       final parameter Real NTU = UA/Cmin "Number of transfer units";
-      final parameter Real epsilon = SmartGridHX.Utilities.counterflowEffectiveness(NTU, Cr) "Effectiveness of the counterflow exchanger";
+      final parameter Real epsilon = if Cr < 1 - 1e-9 then (1 - exp(-NTU*(1 - Cr)))/(1 - Cr*exp(-NTU*(1 - Cr))) else NTU/(1 + NTU) "Effectiveness of the counterflow exchanger";
       final parameter SI.Power QDesign = epsilon*Cmin*40 "Duty for a 40 K approach (only a reference value)";
       // ------------------------------------------------------------ Connectors
       Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a primary "Primary network at the heat exchanger inlet (district supply)" annotation(
