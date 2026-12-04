@@ -1,4 +1,4 @@
-model Pipes2
+model Pipes
   import Modelica.Blocks.Interfaces;
   import Modelica.Thermal.HeatTransfer.Interfaces.{HeatPort_a, HeatPort_b};
  Interfaces.RealInput m_flow(unit = "kg/s") "Mass flow rate from PumpModel" annotation(
@@ -78,4 +78,4 @@ port_in.Q_flow = 0;
   annotation(
     Icon(graphics = {Ellipse(origin = {47, -3}, lineColor = {0, 0, 255}, lineThickness = 2, extent = {{-37, 37}, {37, -37}}), Ellipse(origin = {-44, -3}, lineColor = {255, 0, 0}, lineThickness = 2, extent = {{-37, 37}, {37, -37}})}),
     Diagram);
-end Pipes2;
+end Pipes;
