@@ -68,6 +68,7 @@ equation
   annotation(
     experiment(StartTime = 0, StopTime = 604800, Interval = 600, Tolerance = 1e-6),
     Icon(graphics = {Ellipse(extent = {{-70, 70}, {70, -70}}, lineColor = {220, 140, 0}, fillColor = {255, 220, 80}, fillPattern = FillPattern.Solid), Line(points = {{0, 100}, {0, 76}}, color = {220, 140, 0}, thickness = 2), Line(points = {{0, -76}, {0, -100}}, color = {220, 140, 0}, thickness = 2), Line(points = {{76, 0}, {100, 0}}, color = {220, 140, 0}, thickness = 2), Line(points = {{-76, 0}, {-100, 0}}, color = {220, 140, 0}, thickness = 2), Text(extent = {{-100, -82}, {100, -110}}, textString = "Weather")}),
+
     Documentation(info = "<html>
 <p>Simple <b>periodic</b> weather boundary model. It is not a weather file: it
 reproduces the annual and daily cycles of the Poulsbo (WA) climate that were
