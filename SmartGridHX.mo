@@ -684,6 +684,90 @@ package Demand "Building demand: weather, envelope, internal gains, emitter, the
 
   package HeatExchanger
     "Heat exchanger between the district (primary) network and the house (secondary) network"
+<<<<<<< Updated upstream
+      model HeatExchanger "Counterflow water-to-water heat exchanger, epsilon-NTU, with on/off control"
+        import SI = Modelica.Units.SI;
+        // ------------------------------------------------------------- Geometry
+        parameter SI.ThermalConductance UA = 250 "Overall conductance UA of the exchanger, W/K";
+        parameter SI.MassFlowRate m_flowSecondary = 0.1 "Secondary (house) water flow";
+        parameter SI.SpecificHeatCapacity cpPrimary = 4186 "Water";
+        parameter SI.SpecificHeatCapacity cpSecondary = 4186 "Water";
+        // ------------------------------------------------ Derived (final) values
+        final parameter SI.ThermalConductance C2 = max(m_flowSecondary, 1e-4)*cpSecondary "Capacity rate of the secondary stream";
+        // ------------------------------------------------------ Primary flow input
+        Modelica.Blocks.Interfaces.RealInput m_flowPrimary(unit = "kg/s") "Primary (district) mass flow rate, from the pump" annotation(
+          Placement(transformation(origin = {-60, 110}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
+        // ---------------------------- Values that now change with the primary flow
+        SI.ThermalConductance C1 "Capacity rate of the primary stream";
+        SI.ThermalConductance Cmin;
+        SI.ThermalConductance Cmax;
+        Real Cr "Capacity ratio";
+        Real NTU "Number of transfer units";
+        Real epsilon "Effectiveness of the counterflow exchanger";
+        // ------------------------------------------------------------ Connectors
+        Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a primary_in "Primary inlet: from pipe.port_out (reads T)" annotation(
+          Placement(transformation(extent = {{-110, 30}, {-90, 50}})));
+        Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_b primary_out "Primary outlet: to pipe.port_in (sets T = TPrimaryReturn)" annotation(
+          Placement(transformation(extent = {{90, 30}, {110, 50}})));
+        Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a secondary "Secondary network at the heat exchanger inlet (house return)" annotation(
+          Placement(transformation(extent = {{90, -50}, {110, -30}})));
+        Modelica.Blocks.Interfaces.BooleanInput enable "true = transfer heat (from the building thermostat / HX controller)" annotation(
+          Placement(transformation(extent = {{-20, -110}, {0, -90}})));
+        // ------------------------------------------------------------- Variables
+        SI.HeatFlowRate Q "Heat transferred, >0 from the primary to the secondary";
+        Boolean active "The exchanger is transferring heat";
+        SI.Power QCapacity "eps*Cmin*(T_prim,in - T_sec,in) before the on/off decision";
+        // --------------------------------------------------------------- Outputs
+        Modelica.Blocks.Interfaces.RealOutput TPrimarySupply(final unit = "K", displayUnit = "degC") "Primary inlet temperature" annotation(
+          Placement(transformation(extent = {{-20, 90}, {0, 110}})));
+        Modelica.Blocks.Interfaces.RealOutput TPrimaryReturn(final unit = "K", displayUnit = "degC") "Primary outlet temperature (district return)" annotation(
+          Placement(transformation(extent = {{20, 90}, {40, 110}})));
+        Modelica.Blocks.Interfaces.RealOutput TSecondaryReturn(final unit = "K", displayUnit = "degC") "Secondary inlet temperature (house return)" annotation(
+          Placement(transformation(extent = {{-40, -110}, {-20, -90}})));
+        Modelica.Blocks.Interfaces.RealOutput TSecondarySupply(final unit = "K", displayUnit = "degC") "Secondary outlet temperature (house supply)" annotation(
+          Placement(transformation(extent = {{0, -110}, {20, -90}})));
+      equation
+    // ---- Effectiveness, recomputed every step because m_flowPrimary is an input.
+        C1 = max(m_flowPrimary, 1e-4)*cpPrimary;
+        Cmin = min(C1, C2);
+        Cmax = max(C1, C2);
+        Cr = Cmin/Cmax;
+        NTU = UA/Cmin;
+        epsilon = noEvent(if abs(1 - Cr) < 1e-3 then NTU/(1 + NTU) else (1 - exp(-NTU*(1 - Cr)))/(1 - Cr*exp(-NTU*(1 - Cr))));
+        TPrimarySupply = primary_in.T;
+        TSecondaryReturn = secondary.T;
+    // ---- Duty: effectiveness-NTU with the two inlet temperatures.
+    //      The secondary inlet is the return water of the house circuit, the
+    //      primary inlet is the district supply.
+        QCapacity = epsilon*Cmin*(TPrimarySupply - TSecondaryReturn);
+        active = enable;
+        Q = if active then max(0, QCapacity) else 0;
+    // ---- Energy balance of each side (steady state, no storage).
+        TPrimaryReturn = TPrimarySupply - Q/C1;
+        TSecondarySupply = TSecondaryReturn + Q/C2;
+    // ---- Ports, same convention as Pipes: an inlet only reads T (Q_flow = 0),
+    //      an outlet sets T. The secondary node gains Q (house loop).
+        primary_in.Q_flow = 0;
+        primary_out.T = TPrimaryReturn;
+        secondary.Q_flow = -Q;
+        annotation(
+          Icon(graphics = {Rectangle(extent = {{-70, 50}, {70, -50}}, lineColor = {0, 0, 255}, lineThickness = 1.5, fillColor = {220, 235, 255}, fillPattern = FillPattern.Solid), Line(points = {{-60, 35}, {-20, -35}}, color = {255, 0, 0}, thickness = 2), Line(points = {{-40, 35}, {0, -35}}, color = {255, 0, 0}, thickness = 2), Line(points = {{-20, 35}, {20, -35}}, color = {255, 0, 0}, thickness = 2), Line(points = {{0, 35}, {40, -35}}, color = {0, 0, 255}, thickness = 2), Line(points = {{20, 35}, {60, -35}}, color = {0, 0, 255}, thickness = 2), Line(points = {{-100, 40}, {-70, 40}}, color = {255, 0, 0}, thickness = 2), Line(points = {{70, 40}, {100, 40}}, color = {255, 0, 0}, thickness = 2), Line(points = {{70, -40}, {100, -40}}, color = {0, 0, 255}, thickness = 2), Text(extent = {{-70, 70}, {70, 54}}, textString = "HX"), Text(extent = {{-100, -60}, {100, -88}}, textString = "eps-NTU")}),
+          Documentation(info = "<html>
+      <p>Counterflow water-to-water heat exchanger, effectiveness-NTU method.</p>
+      <ul>
+      <li><code>primary_in</code>: connect the <code>port_out</code> of the supply pipe
+          (the pipe sets the temperature, the HX reads it).</li>
+      <li><code>primary_out</code>: connect the <code>port_in</code> of the return pipe
+          (the HX sets <code>TPrimaryReturn</code>, the pipe reads it).</li>
+      <li><code>secondary</code>: house loop node (house return water).</li>
+      <li><code>m_flowPrimary</code>: primary mass flow from the pump.</li>
+      </ul>
+      <p><code>Q = eps*Cmin*(T_prim,in - T_sec,in)</code>,
+      <code>T_prim,out = T_prim,in - Q/C1</code>,
+      <code>T_sec,out = T_sec,in + Q/C2</code>.</p>
+      </html>"));
+      end HeatExchanger;
+=======
   model HeatExchanger "Counterflow water-to-water heat exchanger, epsilon-NTU, with on/off control"
       import SI = Modelica.Units.SI;
       // ------------------------------------------------------------- Geometry
@@ -699,7 +783,7 @@ package Demand "Building demand: weather, envelope, internal gains, emitter, the
       final parameter SI.ThermalConductance Cmax = max(C1, C2);
       final parameter Real Cr = Cmin/Cmax "Capacity ratio";
       final parameter Real NTU = UA/Cmin "Number of transfer units";
-      final parameter Real epsilon = SmartGridHX.Utilities.counterflowEffectiveness(NTU, Cr) "Effectiveness of the counterflow exchanger";
+     final parameter Real epsilon = if Cr < 1 - 1e-9 then (1 - exp(-NTU*(1 - Cr)))/(1 - Cr*exp(-NTU*(1 - Cr))) else NTU/(1 + NTU) "Effectiveness of the counterflow exchanger";
       final parameter SI.Power QDesign = epsilon*Cmin*40 "Duty for a 40 K approach (only a reference value)";
       // ------------------------------------------------------------ Connectors
       Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a primary "Primary network at the heat exchanger inlet (district supply)" annotation(
@@ -798,6 +882,7 @@ package Demand "Building demand: weather, envelope, internal gains, emitter, the
     </ul>
     </html>"));
     end HeatExchanger;
+>>>>>>> Stashed changes
 
     block HXController
       "Control logic of the heat exchanger: heat request, district availability and minimum approach"
