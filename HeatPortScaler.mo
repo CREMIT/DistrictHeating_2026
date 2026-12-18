@@ -10,7 +10,7 @@ model HeatPortScaler
   
 equation
   // Scale temperature (potential variable)
-  port_b.T = k * port_a.T;
+  port_b.T = port_a.T;
   
   // Scale heat flow inversely (flow variable)
   port_a.Q_flow + k * port_b.Q_flow = 0;
