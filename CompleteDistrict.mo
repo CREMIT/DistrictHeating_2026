@@ -1,4 +1,4 @@
-model Test
+model CompleteDistrict
   Pipes pipes(Pipes_lenght = 1000, Internal_diameter = 0.3127, External_diameter = 0.3239, Burial_Depth = 1.0)  annotation(
     Placement(transformation(origin = {-70, -8}, extent = {{-30, -32}, {30, 32}})));
   WeatherProfile weatherProfile annotation(
@@ -70,4 +70,4 @@ equation
     Line(points = {{-318, 108}, {-320, 108}, {-320, 143}, {-158, 143}}, color = {255, 0, 255}));
   connect(heatPortScaler1.port_b, heatSupplyStorage.port_return) annotation(
     Line(points = {{-318, -326}, {-294, -326}, {-294, -230}, {-494, -230}, {-494, -220}}, color = {191, 0, 0}));
-end Test;
+end CompleteDistrict;
