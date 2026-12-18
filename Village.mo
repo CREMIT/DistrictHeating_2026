@@ -320,26 +320,43 @@ temperature. If it gives less, the flow is shared out with <code>supplyRatio</co
     SI.Energy EPlant(start = 0, fixed = true) "Energy supplied by the plant";
 
   equation
+    // CHANGED 2026-12-18: added Line annotations to every connect below so OMEdit
+    // draws the wires of the diagram. Drawing only: the equations are unchanged.
     // ------------------------------------------------ Weather
-    connect(weather.TGround, supplyPipe.TGround_in);
-    connect(weather.TGround, returnPipe.TGround_in);
-    connect(weather.TOutdoor, village.TOut);
-    connect(weather.solarGain, village.GHI);
-    connect(weather.windSpeed, village.windSpeed);
+    connect(weather.TGround, supplyPipe.TGround_in) annotation(
+      Line(points = {{-79, 70}, {-70, 70}, {-70, 24}, {-50, 24}, {-50, 29}}, color = {0, 0, 127}));
+    connect(weather.TGround, returnPipe.TGround_in) annotation(
+      Line(points = {{-79, 70}, {-74, 70}, {-74, 94}, {70, 94}, {70, 22}, {50, 22}, {50, 29}}, color = {0, 0, 127}));
+    connect(weather.TOutdoor, village.TOut) annotation(
+      Line(points = {{-79, 85}, {-22, 85}, {-22, 35}, {-18, 35}}, color = {0, 0, 127}));
+    connect(weather.solarGain, village.GHI) annotation(
+      Line(points = {{-79, 80}, {-24, 80}, {-24, 29}, {-18, 29}}, color = {0, 0, 127}));
+    connect(weather.windSpeed, village.windSpeed) annotation(
+      Line(points = {{-79, 75}, {-26, 75}, {-26, 23}, {-18, 23}}, color = {0, 0, 127}));
 
     // ------------------------------------------------ Network: plant -> supply pipe -> village -> return pipe
-    connect(plant.port, supplyPipe.port_in);
-    connect(supplyPipe.port_out, village.port_in);
-    connect(village.port_out, returnPipe.port_in);
-    connect(supplyPipe.port_out, control.port[1]);
+    connect(plant.port, supplyPipe.port_in) annotation(
+      Line(points = {{-80, 40}, {-60, 40}}, color = {191, 0, 0}));
+    connect(supplyPipe.port_out, village.port_in) annotation(
+      Line(points = {{-40, 40}, {-20, 40}, {-20, 41}, {-15, 41}}, color = {191, 0, 0}));
+    connect(village.port_out, returnPipe.port_in) annotation(
+      Line(points = {{15, 41}, {28, 41}, {28, 40}, {40, 40}}, color = {191, 0, 0}));
+    connect(supplyPipe.port_out, control.port[1]) annotation(
+      Line(points = {{-40, 40}, {-30, 40}, {-30, -40}, {-80, -40}}, color = {191, 0, 0}));
 
     // ------------------------------------------------ Flow and control
-    connect(village.m_flow_request, pump.m_flow_set);
-    connect(control.turn_on, pump.turn_on);
-    connect(pump.m_flow, supplyPipe.m_flow);
-    connect(pump.m_flow, returnPipe.m_flow);
-    connect(pump.m_flow, village.m_flow);
-    connect(control.turn_on, village.districtAvailable);
+    connect(village.m_flow_request, pump.m_flow_set) annotation(
+      Line(points = {{6, 51.5}, {6, 64}, {-66, 64}, {-66, 4}, {-62, 4}}, color = {0, 0, 127}));
+    connect(control.turn_on, pump.turn_on) annotation(
+      Line(points = {{-90, -29}, {-90, -4}, {-62, -4}}, color = {255, 0, 255}));
+    connect(pump.m_flow, supplyPipe.m_flow) annotation(
+      Line(points = {{-39, 0}, {-36, 0}, {-36, 60}, {-50, 60}, {-50, 51}}, color = {0, 0, 127}));
+    connect(pump.m_flow, returnPipe.m_flow) annotation(
+      Line(points = {{-39, 0}, {36, 0}, {36, 60}, {50, 60}, {50, 51}}, color = {0, 0, 127}));
+    connect(pump.m_flow, village.m_flow) annotation(
+      Line(points = {{-39, 0}, {-36, 0}, {-36, 60}, {-6, 60}, {-6, 53}}, color = {0, 0, 127}));
+    connect(control.turn_on, village.districtAvailable) annotation(
+      Line(points = {{-90, -29}, {-90, -20}, {0, -20}, {0, 17}}, color = {255, 0, 255}));
 
     // ------------------------------------------------ Village totals
     QVillage = village.QDelivered;
