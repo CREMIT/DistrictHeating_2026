@@ -257,6 +257,12 @@ temperature. If it gives less, the flow is shared out with <code>supplyRatio</co
     parameter SI.Length LReturn = 750 "Return pipe length";
     parameter SI.Length DInternal = 0.2 "Pipe internal diameter (size it for mPrimaryVillage)";
     parameter SI.Length DExternal = 0.22 "Pipe external diameter";
+    // CHANGED 2026-12-18: pipe insulation. It was Thickness = 0.00045 m (0.45 mm)
+    // and Heat_Conductivity_Isol = 0.0025 W/(m.K), most likely unit slips: the
+    // pipes lost 37 % of the plant energy over the year. Typical pre-insulated
+    // district heating pipes: ~45 mm of PUR foam with k ~ 0.025 W/(m.K).
+    parameter SI.Length insulationThickness = 0.045 "Pipe insulation thickness, 45 mm (was 0.00045 m)";
+    parameter SI.ThermalConductivity kInsulation = 0.025 "Insulation conductivity, PUR foam (was 0.0025 W/(m.K))";
 
     // ------------------------------------------------------------------ Climate
     parameter SI.Temperature TMeanWeather = 283.85;
@@ -288,11 +294,11 @@ temperature. If it gives less, the flow is shared out with <code>supplyRatio</co
     ControlSystem control(n = 1, t_startup = 600) "Watches the supply temperature delivered to the village (t_startup: avoids the cold-pipe trip at t = 0)" annotation(
       Placement(transformation(extent = {{-100, -50}, {-80, -30}})));
     Pipes supplyPipe(Pipes_lenght = LSupply, Internal_diameter = DInternal, External_diameter = DExternal,
-      Burial_Depth = 3, Distance_pipes = 1.5, Thickness = 0.00045, Heat_Conductivity_Isol = 0.0025,
+      Burial_Depth = 3, Distance_pipes = 1.5, Thickness = insulationThickness, Heat_Conductivity_Isol = kInsulation,
       CpWater = cpWater, Density_Water = 1000, Soil_Thermal_Conductivity = 1) annotation(
       Placement(transformation(extent = {{-60, 30}, {-40, 50}})));
     Pipes returnPipe(Pipes_lenght = LReturn, Internal_diameter = DInternal, External_diameter = DExternal,
-      Burial_Depth = 3, Distance_pipes = 1.5, Thickness = 0.00045, Heat_Conductivity_Isol = 0.0025,
+      Burial_Depth = 3, Distance_pipes = 1.5, Thickness = insulationThickness, Heat_Conductivity_Isol = kInsulation,
       CpWater = cpWater, Density_Water = 1000, Soil_Thermal_Conductivity = 1) annotation(
       Placement(transformation(extent = {{40, 30}, {60, 50}})));
 
