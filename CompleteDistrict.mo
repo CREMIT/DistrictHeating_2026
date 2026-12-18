@@ -1,5 +1,5 @@
 model CompleteDistrict
-  Pipes pipes(Pipes_lenght = 1000, Internal_diameter = 0.3127, External_diameter = 0.3239, Burial_Depth = 1.0)  annotation(
+  Pipes pipes(Pipes_lenght = 1000, Internal_diameter = 0.3127, External_diameter = 0.3239, Burial_Depth = 1.0, Distance_pipes = 1)  annotation(
     Placement(transformation(origin = {-70, -8}, extent = {{-30, -32}, {30, 32}})));
   WeatherProfile weatherProfile annotation(
     Placement(transformation(origin = {-332, -88}, extent = {{-32, -32}, {32, 32}})));
@@ -13,7 +13,7 @@ model CompleteDistrict
     Placement(transformation(origin = {-380, -8}, extent = {{-38, -38}, {38, 38}})));
   HeatPortScaler heatPortScaler1(k = 2000)  annotation(
     Placement(transformation(origin = {-358, -326}, extent = {{-40, -40}, {40, 40}})));
-  Pipes pipes1(Pipes_lenght = 1000, Internal_diameter = 0.3127, External_diameter = 0.3239)  annotation(
+  Pipes pipes1(Pipes_lenght = 1000, Internal_diameter = 0.3127, External_diameter = 0.3239, Distance_pipes = 1)  annotation(
     Placement(transformation(origin = {262, -8}, extent = {{-30, -32}, {30, 32}})));
   SmartGridHX.HeatExchanger.HeatExchanger heatExchanger annotation(
     Placement(transformation(origin = {121, -11}, extent = {{-41, -41}, {41, 41}})));
